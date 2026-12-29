@@ -1,0 +1,115 @@
+:root {
+  --bg-page: #f5f7fa;
+  --bg-card: #ffffff;
+  --border-subtle: #ebeef5;
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+  --accent-indigo: #4f6ef7;
+  --accent-indigo-soft: #eef2ff;
+  --accent-pink: #fb7299;
+  --accent-emerald: #10b981;
+  --accent-amber: #f59e0b;
+  --radius-card: 12px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body, #app {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Unified clean studio cards */
+.studio-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: var(--radius-card) !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03) !important;
+  transition: box-shadow 0.2s ease;
+}
+
+.studio-card .el-card__header {
+  border-bottom: 1px solid #f1f5f9;
+  padding: 16px 22px;
+}
+
+.studio-card .el-card__body {
+  padding: 20px 22px;
+}
+
+.el-card {
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: var(--radius-card) !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03) !important;
+}
+
+.el-card__header {
+  border-bottom: 1px solid #f1f5f9;
+  padding: 15px 20px;
+}
+
+.el-card__body {
+  padding: 20px;
+}
+
+/* Clean pill tab switcher */
+.pill-tabs {
+  display: inline-flex;
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.pill-tab {
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.pill-tab:hover {
+  color: #1e293b;
+}
+
+.pill-tab.active {
+  background: #ffffff;
+  color: #4f6ef7;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+/* Clean table refinements */
+.el-table {
+  --el-table-border-color: #f1f5f9;
+  --el-table-header-bg-color: #f8fafc;
+  --el-table-row-hover-bg-color: #f8faff;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.el-table th.el-table__cell {
+  font-weight: 600;
+  color: #475569;
+  font-size: 13px;
+}
+
+.el-button--primary {
+  --el-button-bg-color: #4f6ef7;
+  --el-button-border-color: #4f6ef7;
+  --el-button-hover-bg-color: #3d5be6;
+  --el-button-hover-border-color: #3d5be6;
+}

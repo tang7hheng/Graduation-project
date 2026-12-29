@@ -1,135 +1,48 @@
-# 智选商城
+# 面向创作者的视频数据分析与智能辅助系统（v3.0）
 
-基于 RAG 的电商智能导购系统。AI 客服通过向量检索商品知识库为用户推荐商品，用户点击卡片自助下单。
+基于 **Vue 3 + Element Plus + ECharts** 与 **FastAPI + SQLite + Scikit-learn + jieba + SnowNLP** 的前后端分离毕业设计项目（免登录鉴权，开箱即用）。
 
-## 技术栈
+## 核心功能模块（8 大模块）
 
-| 层 | 技术 |
-|---|---|
-| 后端 | FastAPI + SQLAlchemy + SQLite |
-| 向量库 | Chroma + 本地 BGE embedding |
-| LLM | DeepSeek（工具调用） |
-| 前端 | Vue 3 + TypeScript + Element Plus + Vite |
-| 流式 | SSE（Server-Sent Events） |
+1. **多维数据可视化大屏**：展示各分区播放量与三连率对比、24 小时发布时段分布、视频时长区间规律及 `jieba` 高频关键词排行。
+2. **自定义时间段批量采集与视频管理（v3.0 升级）**：
+   - 支持自由选定发布日期区间（近 7/30/90 天或任意起止日期）、目标数据量（50～10,000 条）、多分区/自定义关键词及排序方式。
+   - 自动按时间窗口切片翻页、后台异步运行、前端实时进度条与随时停止（保留已入库数据），并保留一键增量榜单更新。
+3. **热度预测双模型（逻辑回归 & 随机森林）**：基于发布前可获取的易解释特征预测高热度潜力，并输出特征重要性排名与双模型评估指标对比。
+4. **相似爆款参考推荐（TF-IDF）**：基于 `jieba` 分词与 TF-IDF 余弦相似度匹配同类高热视频，严格过滤 0% 无关项，不足时以同分区高热视频补位并明确标注。
+5. **竞品五维雷达图 + 观众热评情感分析（v3.0 升级）**：输入任意 B站 BV 号或链接，实时拉取数据生成与同分区均值的五维雷达图；同步采集热评并用 `SnowNLP` 输出正/中/负面情感环形饼图、综合口碑分与观众高频讨论词。
+6. **AI 多轮对话与诊断报告导出**：支持结合分区/竞品上下文连续追问，支持一键导出 Markdown（`.md`）与打印/导出 PDF 报告；兼容 DeepSeek、通义千问等 OpenAI 格式接口，未填 API Key 时自动启用本地数据驱动诊断引擎。
+7. **创作者选题草稿本**：支持从预测页、竞品页、AI 建议页一键存入选题，完整增删改查与「待拍 / 拍摄中 / 已发布」状态流转。
+8. **定时采集调度与热度趋势追踪**：集成 `APScheduler` 定时增量快照，提供热度增长黑马榜与双 Y 轴播放/点赞变化曲线。
 
-## 核心特性
+## 本地快速启动
 
-- **智能导购**：AI 根据用户需求检索商品，返回多个匹配结果，支持排除条件跨轮次记忆（如"不要华为"）
-- **商品知识库**：每个商品的基本信息 + 功能介绍与使用说明 + 售后政策，一起索引到向量库，AI 基于此回答
-- **商品管理**：商户可动态编辑商品（无需下架重建），修改后自动重新索引
-- **双端入口**：消费者登录页 `/login`，商户登录页 `/merchant/login`
-- **购物车**：localStorage 持久化，按商户自动拆单结算
-- **订单**：支持单品购买和购物车批量结算，支付/取消有幂等校验
-
-## 项目结构
-
-```
-myproject1/
-├── backend/
-│   ├── .env                  # 环境变量（API Key 等）
-│   ├── app/
-│   │   ├── main.py           # FastAPI 入口
-│   │   ├── config.py         # 配置加载
-│   │   ├── api/v1/            # 路由
-│   │   │   ├── chat.py        # SSE 聊天端点
-│   │   │   ├── products.py    # 商品 CRUD
-│   │   │   ├── orders.py      # 订单
-│   │   │   ├── merchants.py   # 商户
-│   │   │   ├── sessions.py    # 会话
-│   │   │   └── kb.py          # 知识库文档
-│   │   ├── core/
-│   │   │   ├── prompts.py     # 系统提示词
-│   │   │   └── vector_store.py# Chroma 向量库
-│   │   ├── rag/
-│   │   │   ├── chain.py       # LLM + 工具调用链
-│   │   │   ├── tools.py       # 检索工具
-│   │   │   ├── memory.py      # 对话记忆 + 摘要
-│   │   │   ├── session_store.py# 会话存储
-│   │   │   └── product_indexer.py # 商品向量化
-│   │   ├── schemas/           # Pydantic 模型
-│   │   └── storage/
-│   │       ├── models.py      # SQLAlchemy 模型
-│   │       └── database.py    # DB 初始化 + 自动迁移
-│   ├── seed.py                # 数据导入脚本
-│   └── .venv/                 # Python 虚拟环境
-├── frontend/
-│   ├── vite.config.ts         # Vite 配置（代理 /api → 8000）
-│   └── src/
-│       ├── main.ts
-│       ├── api/               # HTTP 客户端
-│       ├── router/            # 路由 + 角色守卫
-│       ├── stores/            # Pinia 状态管理
-│       ├── styles/main.css   # 全局样式变量
-│       ├── views/             # 页面
-│       │   ├── LoginView.vue       # 消费者登录
-│       │   ├── MerchantLoginView.vue # 商户登录
-│       │   ├── ProductsView.vue    # 商城
-│       │   ├── ChatView.vue        # 智能导购
-│       │   ├── OrdersView.vue      # 我的订单
-│       │   └── MerchantView.vue    # 商户后台
-│       └── components/
-│           ├── chat/          # 聊天组件
-│           ├── shop/          # 商城组件
-│           ├── merchant/      # 商户管理组件
-│           └── layout/        # 布局组件
-├── images/                    # 商品图片（按品类分目录）
-├── goods_info.csv             # 商品数据源
-├── start.ps1                  # 一键启动脚本
-├── README.md
-└── API.md                     # API 文档
-```
-
-## 快速启动
-
-### 一键启动
-
-```powershell
-.\start.ps1
-```
-
-### 手动启动
-
-**后端**（终端 1）：
-```powershell
+### 1. 启动后端（FastAPI）
+```bash
 cd backend
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+pip install -r requirements.txt
+uvicorn main:app --reload --host 127.0.0.1 --port 8000
 ```
+启动后接口文档地址：`http://127.0.0.1:8000/docs`
 
-**前端**（终端 2）：
-```powershell
+### 2. 启动前端（Vue 3 + Vite）
+新开一个终端窗口：
+```bash
 cd frontend
-npx vite
+npm install
+npm run dev
 ```
+浏览器访问：`http://localhost:5173`
 
-### 环境配置
+## 内置数据说明
+- `backend/bilibili_videos.db`：SQLite 数据库（内置真实 B站热门及时间段采集视频、快照记录与选题草稿表）。
+- `backend/bilibili_videos.csv`：带 UTF-8 BOM 的 CSV 导出文件，Excel 可直接打开不乱码。
 
-1. 后端 `.env` 文件中填入 `DEEPSEEK_API_KEY`（AI 对话必需）
-2. 首次运行需初始化数据库：`python seed.py`
-3. 前端依赖安装：`cd frontend; npm install`
-
-### 访问地址
-
-| 入口 | URL |
-|---|---|
-| 消费者登录 | http://localhost:5173/login |
-| 商户登录 | http://localhost:5173/merchant/login |
-| API 文档 | http://localhost:8000/docs |
-| 健康检查 | http://localhost:8000/api/v1/health |
-
-## 数据导入
-
-从 CSV 导入真实商品数据：
-
-```powershell
-cd backend
-.\.venv\Scripts\python.exe seed.py
-```
-
-这会清空旧数据并从 `goods_info.csv` 导入商品，同步索引到向量库。
-
-## 角色说明
-
-| 角色 | 入口 | 功能 |
-|---|---|---|
-| 消费者 | `/login` | 浏览商城、智能导购对话、购物车、下单、查看订单 |
-| 商户 | `/merchant/login` | 上架/编辑/下架商品、填写功能介绍与售后政策（构成知识库） |
+### v3.2 更新亮点（竞品雷达加固 + 独立样本库隔离管理）
+- **竞品雷达极速解耦与防失败**：
+  - 将五维雷达核心计算（`GET /api/competitor/analyze`）与热评情感分析（`GET /api/competitor/comments`）彻底解耦，本地样本库视频雷达 **< 50ms** 秒开，热评异步并行加载并自带优雅降级，永不因评论限流拖垮雷达图。
+  - 改用 B站 `/x/frontend/finger/spi` 预热 `buvid3/buvid4`，消除单视频实时拉取时的 HTTP 412 风控；前端增加 `ResizeObserver` 自动适配图表尺寸与明确的错误提示卡片。
+- **独立样本库（多样本库隔离管理）**：
+  - 数据库升级为 `datasets` 元数据表 + `videos(dataset_id, bvid)` 联合唯一约束，无损保留 698 条默认总样本库数据。
+  - 自定义时间段采集默认支持**「单独保存为新样本库（不混入总库）」**或**「合并入已有样本库」**，并在全局顶栏提供**「当前样本库」实时下拉切换器**（支持单库隔离分析与「全部样本库合并视图」）。
+  - 视频管理页新增**「样本库管理」抽屉**：支持新建空库、一键切换、导出 UTF-8-SIG CSV、按 BV 号去重合并入总库、重命名与安全删除（默认总库受保护不可删）。
